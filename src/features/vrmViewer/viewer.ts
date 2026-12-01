@@ -1,8 +1,12 @@
+import { ImmersiveMode, XrPresentation } from "./xrPresentation";
 import * as THREE from "three";
+import getConfig from "next/config";
 import { Model } from "./model";
 import { loadVRMAnimation } from "@/lib/VRMAnimation/loadVRMAnimation";
 import { buildUrl } from "@/utils/buildUrl";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls";
+import type { LocalActionId } from "@/features/localActions/dictionary";
+import { IDLE_MOTION_PATH, localActionMotionPath } from "@/features/localActions/presentation";
 
 /**
  * three.jsを使った3Dビューワー
@@ -16,8 +20,15 @@ export class Viewer {
   private _renderer?: THREE.WebGLRenderer;
   private _clock: THREE.Clock;
   private _scene: THREE.Scene;
+  private readonly _playerGroup = new THREE.Group();
+  private readonly _modelPivot = new THREE.Group();
+  private readonly _modelContent = new THREE.Group();
+  private _xr?: XrPresentation;
   private _camera?: THREE.PerspectiveCamera;
   private _cameraControls?: OrbitControls;
+  private _modelReady?: Promise<void>;
+  private _motionRequest = 0;
+  private readonly _animations = new Map<string, ReturnType<typeof loadVRMAnimation>>();
 
   constructor() {
     this.isReady = false;
@@ -25,6 +36,10 @@ export class Viewer {
     // scene
     const scene = new THREE.Scene();
     this._scene = scene;
+    scene.add(this._playerGroup);
+    this._playerGroup.add(this._modelPivot);
+    this._modelPivot.add(this._modelContent);
+    this._modelPivot.rotation.order = "YXZ";
 
     // light
     const directionalLight = new THREE.DirectionalLight(0xffffff, 0.6);
@@ -45,30 +60,79 @@ export class Viewer {
     }
 
     // gltf and vrm
-    this.model = new Model(this._camera || new THREE.Object3D());
-    this.model.loadVRM(url).then(async () => {
-      if (!this.model?.vrm) return;
+    const model = new Model(this._camera || new THREE.Object3D());
+    this.model = model;
+    this._modelReady = model.loadVRM(url).then(async () => {
+      if (!model.vrm) return;
+      if (this.model !== model) {
+        model.unLoadVrm();
+        return;
+      }
 
       // Disable frustum culling
-      this.model.vrm.scene.traverse((obj) => {
+      model.vrm.scene.traverse((obj) => {
         obj.frustumCulled = false;
       });
 
-      this._scene.add(this.model.vrm.scene);
+      this._modelContent.add(model.vrm.scene);
+      const hips = model.vrm.humanoid.getNormalizedBoneNode("hips");
+      const head = model.vrm.humanoid.getNormalizedBoneNode("head");
+      const center = new THREE.Vector3(0, 0.95, 0);
+      if (hips) {
+        this._modelContent.worldToLocal(hips.getWorldPosition(center));
+        if (head) {
+          const headPosition = this._modelContent.worldToLocal(
+            head.getWorldPosition(new THREE.Vector3())
+          );
+          center.y += (headPosition.y - center.y) * 0.15;
+        }
+      }
+      this._modelPivot.position.copy(center);
+      this._modelContent.position.copy(center).negate();
 
-      const vrma = await loadVRMAnimation(buildUrl("/idle_loop.vrma"));
-      if (vrma) this.model.loadAnimation(vrma);
+      const vrma = await this.loadMotion(IDLE_MOTION_PATH);
+      if (this.model !== model || !model.vrm) return;
+      if (vrma) model.setIdleAnimation(vrma);
 
       // HACK: アニメーションの原点がずれているので再生後にカメラ位置を調整する
       requestAnimationFrame(() => {
-        this.resetCamera();
+        if (this.model === model) this.resetCamera();
       });
     });
+    void this._modelReady.catch((error) => console.error("Could not load the avatar or its idle motion", error));
+  }
+
+  public playLocalAction(action: LocalActionId): Promise<void> {
+    return this.playMotionOnce(localActionMotionPath(action));
+  }
+
+  private async playMotionOnce(path: string, canPlay?: () => boolean): Promise<void> {
+    const model = this.model;
+    if (!model) return;
+
+    const request = ++this._motionRequest;
+    await this._modelReady;
+    if (this.model !== model || request !== this._motionRequest || !model.vrm) return;
+    const animation = await this.loadMotion(path);
+    if (animation && this.model === model && request === this._motionRequest && model.vrm && canPlay?.() !== false) {
+      model.playAnimationOnce(animation);
+    }
+  }
+
+  private loadMotion(path: string): ReturnType<typeof loadVRMAnimation> {
+    const existing = this._animations.get(path);
+    if (existing) return existing;
+    const load = loadVRMAnimation(buildUrl(path)).catch((error) => {
+      this._animations.delete(path);
+      throw error;
+    });
+    this._animations.set(path, load);
+    return load;
   }
 
   public unloadVRM(): void {
     if (this.model?.vrm) {
-      this._scene.remove(this.model.vrm.scene);
+      this._modelContent.remove(this.model.vrm.scene);
       this.model?.unLoadVrm();
     }
   }
@@ -77,6 +141,7 @@ export class Viewer {
    * Reactで管理しているCanvasを後から設定する
    */
   public setup(canvas: HTMLCanvasElement) {
+    if (this._renderer?.domElement === canvas) return;
     const parentElement = canvas.parentElement;
     const width = parentElement?.clientWidth || canvas.width;
     const height = parentElement?.clientHeight || canvas.height;
@@ -93,31 +158,33 @@ export class Viewer {
     // camera
     this._camera = new THREE.PerspectiveCamera(20.0, width / height, 0.1, 20.0);
     this._camera.position.set(0, 1.3, 1.5);
-    this._cameraControls?.target.set(0, 1.3, 0);
-    this._cameraControls?.update();
     // camera controls
     this._cameraControls = new OrbitControls(
       this._camera,
       this._renderer.domElement
     );
+    this._cameraControls.target.set(0, 1.3, 0);
     this._cameraControls.screenSpacePanning = true;
     this._cameraControls.update();
 
     window.addEventListener("resize", () => {
       this.resize();
     });
+    this._xr = new XrPresentation(
+      this._renderer, this._scene, this._playerGroup, this._modelPivot
+    );
     this.isReady = true;
-    this.update();
+    this._renderer.setAnimationLoop(this.update);
   }
 
   /**
    * canvasの親要素を参照してサイズを変更する
    */
   public resize() {
-    if (!this._renderer) return;
+    if (!this._renderer || this._xr?.active) return;
 
     const parentElement = this._renderer.domElement.parentElement;
-    if (!parentElement) return;
+    if (!parentElement?.clientWidth || !parentElement.clientHeight) return;
 
     this._renderer.setPixelRatio(window.devicePixelRatio);
     this._renderer.setSize(
@@ -135,6 +202,7 @@ export class Viewer {
    * VRMのheadノードを参照してカメラ位置を調整する
    */
   public resetCamera() {
+    if (this._xr?.active) return;
     const headNode = this.model?.vrm?.humanoid.getNormalizedBoneNode("head");
 
     if (headNode) {
@@ -149,15 +217,35 @@ export class Viewer {
     }
   }
 
-  public update = () => {
-    requestAnimationFrame(this.update);
-    const delta = this._clock.getDelta();
-    // update vrm components
-    if (this.model) {
-      this.model.update(delta);
-    }
+  public async startXR(mode: ImmersiveMode, onEnd: () => void) {
+    if (!this._xr || !this.model?.vrm) throw new Error("Viewer unavailable");
+    const head = this.model.vrm.humanoid.getNormalizedBoneNode("head");
+    const height = head?.getWorldPosition(new THREE.Vector3()).y ?? 1.45;
+    const { vrmaPaths }: { vrmaPaths: string[] } = getConfig().publicRuntimeConfig;
+    let ended = false;
+    await this._xr.start(mode, height - 0.1, () => {
+      ended = true;
+      this.resize();
+      onEnd();
+    }, () => {
+      const path = vrmaPaths[Math.floor(Math.random() * vrmaPaths.length)];
+      if (path) {
+        void this.playMotionOnce(path, () => !ended).catch((error) =>
+          console.warn("Random motion is unavailable", error)
+        );
+      }
+    });
+  }
 
-    if (this._renderer && this._camera) {
+  private update = (_time: number, frame?: XRFrame) => {
+    const delta = this._clock.getDelta();
+    this.model?.update(delta);
+    if (!this._renderer || !this._camera) return;
+
+    if (frame && this._xr?.active) {
+      this._xr.update(frame, delta);
+      this._renderer.render(this._scene, this._xr.camera);
+    } else if (!this._xr?.active) {
       this._renderer.render(this._scene, this._camera);
     }
   };

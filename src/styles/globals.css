@@ -3,7 +3,11 @@
 @tailwind utilities;
 
 body {
-  background-position: top center;
+  background-color: #152635;
+  background-image:
+    radial-gradient(ellipse at 50% 38%, #748f9a 0%, transparent 60%),
+    linear-gradient(145deg, #243e4a, #101c2a);
+  background-position: center;
   background-attachment: fixed;
   background-size: cover;
   background-repeat: no-repeat;

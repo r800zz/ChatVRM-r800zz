@@ -1,3 +1,4 @@
+import { useLanguage } from "@/features/i18n/language";
 import { MessageInput } from "@/components/messageInput";
 import { useState, useEffect, useCallback } from "react";
 
@@ -16,6 +17,7 @@ export const MessageInputContainer = ({
   isChatProcessing,
   onChatProcessStart,
 }: Props) => {
+  const { speechLocale } = useLanguage();
   const [userMessage, setUserMessage] = useState("");
   const [speechRecognition, setSpeechRecognition] =
     useState<SpeechRecognition>();
@@ -54,7 +56,7 @@ export const MessageInputContainer = ({
     setIsMicRecording(true);
   }, [isMicRecording, speechRecognition]);
 
-  const handleClickSendButton = useCallback(() => {
+  const handleSend = useCallback(() => {
     onChatProcessStart(userMessage);
   }, [onChatProcessStart, userMessage]);
 
@@ -67,7 +69,7 @@ export const MessageInputContainer = ({
       return;
     }
     const recognition = new SpeechRecognition();
-    recognition.lang = "ja-JP";
+    recognition.lang = speechLocale;
     recognition.interimResults = true; // 認識の途中結果を返す
     recognition.continuous = false; // 発言の終了時に認識を終了する
 
@@ -75,7 +77,14 @@ export const MessageInputContainer = ({
     recognition.addEventListener("end", handleRecognitionEnd);
 
     setSpeechRecognition(recognition);
-  }, [handleRecognitionResult, handleRecognitionEnd]);
+
+    return () => {
+      recognition.removeEventListener("result", handleRecognitionResult);
+      recognition.removeEventListener("end", handleRecognitionEnd);
+      recognition.abort();
+      setIsMicRecording(false);
+    };
+  }, [handleRecognitionResult, handleRecognitionEnd, speechLocale]);
 
   useEffect(() => {
     if (!isChatProcessing) {
@@ -90,7 +99,7 @@ export const MessageInputContainer = ({
       isMicRecording={isMicRecording}
       onChangeUserMessage={(e) => setUserMessage(e.target.value)}
       onClickMicButton={handleClickMicButton}
-      onClickSendButton={handleClickSendButton}
+      onSend={handleSend}
     />
   );
 };

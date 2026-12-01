@@ -49,6 +49,16 @@ npm run dev
 
 ---
 
+## 静的サイトとして書き出す
+
+```sh
+npm run export
+```
+
+ビルドと相対パスへの変換を行い、`out` に出力します。`out` の中身を配信先の
+ディレクトリにまとめて置き、HTTPS サーバー経由で `index.html` を開きます。
+配信先に合わせた `BASE_PATH` の指定は不要です。
+
 ## ChatGPT API
 
 ChatVRMでは返答文の生成にChatGPT APIを使用しています。

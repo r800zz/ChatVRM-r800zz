@@ -25,7 +25,7 @@ export type Talk = {
 };
 
 const emotions = ["neutral", "happy", "angry", "sad", "relaxed"] as const;
-type EmotionType = (typeof emotions)[number] & VRMExpressionPresetName;
+export type EmotionType = (typeof emotions)[number] & VRMExpressionPresetName;
 
 /**
  * 発話文と音声の感情と、モデルの感情表現がセットになった物
@@ -34,6 +34,9 @@ export type Screenplay = {
   expression: EmotionType;
   talk: Talk;
 };
+
+export const createEmotionCommandPattern = () =>
+  new RegExp("\\[(" + emotions.join("|") + ")\\]", "g");
 
 export const splitSentence = (text: string): string[] => {
   const splitMessages = text.split(/(?<=[。．！？\n])/g);

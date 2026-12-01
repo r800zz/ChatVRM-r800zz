@@ -1,0 +1,10 @@
+ZEN-TTS v1.4.0, copyright (c) 2026 Zenryoku Kikai Inc.
+https://zenryokukikai.com
+
+Browser dependency bundled without source modifications from:
+https://github.com/zenryokukikai/zen-tts/tree/16b12ff6a3eec71ab0bcc7054b5901f5ff3b25cc
+
+Entry points: src/index.ts and src/runtime/cpu-worker.ts
+Build: esbuild 0.25.12, ESM, browser, ES2022, bundled and minified.
+Voice weights, G2P and WASM are fetched from their upstream locations.
+See LICENSE.md and THIRD_PARTY_NOTICES.md.

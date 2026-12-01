@@ -17,6 +17,7 @@ export class ExpressionController {
   private _autoLookAt: AutoLookAt;
   private _autoBlink?: AutoBlink;
   private _expressionManager?: VRMExpressionManager;
+  private _emotionTimer?: ReturnType<typeof setTimeout>;
   private _currentEmotion: VRMExpressionPresetName;
   private _currentLipSync: {
     preset: VRMExpressionPresetName;
@@ -33,6 +34,7 @@ export class ExpressionController {
   }
 
   public playEmotion(preset: VRMExpressionPresetName) {
+    clearTimeout(this._emotionTimer);
     if (this._currentEmotion != "neutral") {
       this._expressionManager?.setValue(this._currentEmotion, 0);
     }
@@ -45,7 +47,7 @@ export class ExpressionController {
 
     const t = this._autoBlink?.setEnable(false) || 0;
     this._currentEmotion = preset;
-    setTimeout(() => {
+    this._emotionTimer = setTimeout(() => {
       this._expressionManager?.setValue(preset, 1);
     }, t * 1000);
   }

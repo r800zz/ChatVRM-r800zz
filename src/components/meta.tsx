@@ -1,21 +1,17 @@
-import { buildUrl } from "@/utils/buildUrl";
+import { APP_TITLE } from "@/features/constants/appTitle";
+import { useLanguage } from "@/features/i18n/language";
 import Head from "next/head";
 export const Meta = () => {
-  const title = "ChatVRM";
-  const description =
-    "Webブラウザだけで3Dキャラクターとの会話を、マイクやテキスト入力、音声合成を用いて楽しめます。キャラクター（VRM）の変更や性格設定、音声調整もできます。";
-  const imageUrl = "https://pixiv.github.io/ChatVRM/ogp.png";
+  const { text } = useLanguage();
+  const description = text.description;
   return (
     <Head>
-      <title>{title}</title>
+      <title>{APP_TITLE}</title>
       <meta name="description" content={description} />
-      <meta property="og:title" content={title} />
+      <meta property="og:title" content={APP_TITLE} />
       <meta property="og:description" content={description} />
-      <meta property="og:image" content={imageUrl} />
-      <meta name="twitter:card" content="summary_large_image" />
-      <meta name="twitter:title" content={title} />
+      <meta name="twitter:title" content={APP_TITLE} />
       <meta name="twitter:description" content={description} />
-      <meta name="twitter:image" content={imageUrl} />
     </Head>
   );
 };

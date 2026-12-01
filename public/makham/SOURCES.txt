@@ -1,0 +1,14 @@
+MakHamTTS Thai speech assets
+===========================
+MakHamTTS by PyThaiNLP and Wannaphong Phatthiyaphaibun, Apache-2.0.
+The G2P, tokenizer, normalizer, dictionary and config are copied from the upstream
+web demo at commit 237958fb966f46caecd1de423a366be6903e60eb.
+https://github.com/wannaphong/MakHamTTS/tree/237958fb966f46caecd1de423a366be6903e60eb/webdemo
+
+The Paradee Thai INT8 model is from revision cd812941e8848bffe0dcc9182720ba7cc8ddd13e.
+https://huggingface.co/pythainlp/MakHamTTS/tree/cd812941e8848bffe0dcc9182720ba7cc8ddd13e/paradee_thai
+
+ONNX Runtime Web 1.20.1 is copyright Microsoft Corporation, MIT License.
+See LICENSE-ONNX-Runtime.txt and ThirdPartyNotices.txt in lib/.
+https://www.npmjs.com/package/onnxruntime-web/v/1.20.1
+The two JavaScript modules use .js filenames for static-server compatibility.

@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next build && next start",
-    "export": "next export",
+    "export": "node scripts/export-portable.mjs",
     "lint": "next lint"
   },
   "dependencies": {

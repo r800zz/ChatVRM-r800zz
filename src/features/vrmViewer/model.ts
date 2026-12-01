@@ -6,6 +6,7 @@ import { VRMLookAtSmootherLoaderPlugin } from "@/lib/VRMLookAtSmootherLoaderPlug
 import { LipSync } from "../lipSync/lipSync";
 import { EmoteController } from "../emoteController/emoteController";
 import { Screenplay } from "../messages/messages";
+import { MotionPlayer } from "./motionPlayer";
 
 /**
  * 3Dキャラクターを管理するクラス
@@ -17,6 +18,8 @@ export class Model {
 
   private _lookAtTargetParent: THREE.Object3D;
   private _lipSync?: LipSync;
+  private _motionPlayer?: MotionPlayer;
+  private readonly _motionClips = new Map<VRMAnimation, THREE.AnimationClip>();
 
   constructor(lookAtTargetParent: THREE.Object3D) {
     this._lookAtTargetParent = lookAtTargetParent;
@@ -39,11 +42,16 @@ export class Model {
 
     VRMUtils.rotateVRM0(vrm);
     this.mixer = new THREE.AnimationMixer(vrm.scene);
+    this._motionPlayer = new MotionPlayer(this.mixer);
 
     this.emoteController = new EmoteController(vrm, this._lookAtTargetParent);
   }
 
   public unLoadVrm() {
+    this._motionPlayer?.dispose();
+    this._motionPlayer = undefined;
+    this._motionClips.clear();
+    this.mixer = undefined;
     if (this.vrm) {
       VRMUtils.deepDispose(this.vrm.scene);
       this.vrm = null;
@@ -55,15 +63,21 @@ export class Model {
    *
    * https://github.com/vrm-c/vrm-specification/blob/master/specification/VRMC_vrm_animation-1.0/README.ja.md
    */
-  public async loadAnimation(vrmAnimation: VRMAnimation): Promise<void> {
-    const { vrm, mixer } = this;
-    if (vrm == null || mixer == null) {
-      throw new Error("You have to load VRM first");
-    }
+  public setIdleAnimation(animation: VRMAnimation): void {
+    this._motionPlayer?.setIdle(this.motionClip(animation));
+  }
 
-    const clip = vrmAnimation.createAnimationClip(vrm);
-    const action = mixer.clipAction(clip);
-    action.play();
+  public playAnimationOnce(animation: VRMAnimation): void {
+    this._motionPlayer?.playOnce(this.motionClip(animation));
+  }
+
+  private motionClip(animation: VRMAnimation): THREE.AnimationClip {
+    const existing = this._motionClips.get(animation);
+    if (existing) return existing;
+    if (!this.vrm) throw new Error("You have to load VRM first");
+    const clip = animation.createAnimationClip(this.vrm);
+    this._motionClips.set(animation, clip);
+    return clip;
   }
 
   /**
@@ -85,7 +99,7 @@ export class Model {
     }
 
     this.emoteController?.update(delta);
-    this.mixer?.update(delta);
+    this._motionPlayer?.update(delta);
     this.vrm?.update(delta);
   }
 }

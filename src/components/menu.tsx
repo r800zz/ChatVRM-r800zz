@@ -1,41 +1,43 @@
+import { useLanguage } from "@/features/i18n/language";
+import type { ChatConnectionProps } from "./chatConnectionFields";
 import { IconButton } from "./iconButton";
 import { Message } from "@/features/messages/messages";
-import { KoeiroParam } from "@/features/constants/koeiroParam";
 import { ChatLog } from "./chatLog";
 import React, { useCallback, useContext, useRef, useState } from "react";
 import { Settings } from "./settings";
 import { ViewerContext } from "@/features/vrmViewer/viewerContext";
 import { AssistantText } from "./assistantText";
+import type { SpeechLanguageProps } from "./speechLanguageSelector";
 
-type Props = {
-  openAiKey: string;
+type Props = ChatConnectionProps & SpeechLanguageProps & {
   systemPrompt: string;
   chatLog: Message[];
-  koeiroParam: KoeiroParam;
   assistantMessage: string;
-  koeiromapKey: string;
+  isChatError: boolean;
   onChangeSystemPrompt: (systemPrompt: string) => void;
-  onChangeAiKey: (key: string) => void;
   onChangeChatLog: (index: number, text: string) => void;
-  onChangeKoeiromapParam: (param: KoeiroParam) => void;
   handleClickResetChatLog: () => void;
   handleClickResetSystemPrompt: () => void;
-  onChangeKoeiromapKey: (key: string) => void;
 };
 export const Menu = ({
-  openAiKey,
   systemPrompt,
   chatLog,
-  koeiroParam,
   assistantMessage,
-  koeiromapKey,
+  isChatError,
   onChangeSystemPrompt,
-  onChangeAiKey,
   onChangeChatLog,
-  onChangeKoeiromapParam,
   handleClickResetChatLog,
   handleClickResetSystemPrompt,
-  onChangeKoeiromapKey,
+  connection,
+  onChangeConnection,
+  promptLimit,
+  onChangePromptLimit,
+  speechMuted,
+  onChangeSpeechMuted,
+  speechLanguage,
+  onChangeSpeechLanguage,
+  japaneseVoice,
+  onChangeJapaneseVoice,
 }: Props) => {
   const [showSettings, setShowSettings] = useState(false);
   const [showChatLog, setShowChatLog] = useState(false);
@@ -47,30 +49,6 @@ export const Menu = ({
       onChangeSystemPrompt(event.target.value);
     },
     [onChangeSystemPrompt]
-  );
-
-  const handleAiKeyChange = useCallback(
-    (event: React.ChangeEvent<HTMLInputElement>) => {
-      onChangeAiKey(event.target.value);
-    },
-    [onChangeAiKey]
-  );
-
-  const handleChangeKoeiromapKey = useCallback(
-    (event: React.ChangeEvent<HTMLInputElement>) => {
-      onChangeKoeiromapKey(event.target.value);
-    },
-    [onChangeKoeiromapKey]
-  );
-
-  const handleChangeKoeiroParam = useCallback(
-    (x: number, y: number) => {
-      onChangeKoeiromapParam({
-        speakerX: x,
-        speakerY: y,
-      });
-    },
-    [onChangeKoeiromapParam]
   );
 
   const handleClickOpenVrmFile = useCallback(() => {
@@ -98,27 +76,28 @@ export const Menu = ({
     [viewer]
   );
 
+  const { text } = useLanguage();
   return (
     <>
       <div className="absolute z-10 m-24">
         <div className="grid grid-flow-col gap-[8px]">
           <IconButton
             iconName="24/Menu"
-            label="設定"
+            label={text.settings}
             isProcessing={false}
             onClick={() => setShowSettings(true)}
           ></IconButton>
           {showChatLog ? (
             <IconButton
               iconName="24/CommentOutline"
-              label="会話ログ"
+              label={text.history}
               isProcessing={false}
               onClick={() => setShowChatLog(false)}
             />
           ) : (
             <IconButton
               iconName="24/CommentFill"
-              label="会話ログ"
+              label={text.history}
               isProcessing={false}
               disabled={chatLog.length <= 0}
               onClick={() => setShowChatLog(true)}
@@ -129,24 +108,28 @@ export const Menu = ({
       {showChatLog && <ChatLog messages={chatLog} />}
       {showSettings && (
         <Settings
-          openAiKey={openAiKey}
+          connection={connection}
+          onChangeConnection={onChangeConnection}
+          promptLimit={promptLimit}
+          onChangePromptLimit={onChangePromptLimit}
+          speechMuted={speechMuted}
+          onChangeSpeechMuted={onChangeSpeechMuted}
+          speechLanguage={speechLanguage}
+          onChangeSpeechLanguage={onChangeSpeechLanguage}
+          japaneseVoice={japaneseVoice}
+          onChangeJapaneseVoice={onChangeJapaneseVoice}
           chatLog={chatLog}
           systemPrompt={systemPrompt}
-          koeiroParam={koeiroParam}
-          koeiromapKey={koeiromapKey}
           onClickClose={() => setShowSettings(false)}
-          onChangeAiKey={handleAiKeyChange}
           onChangeSystemPrompt={handleChangeSystemPrompt}
           onChangeChatLog={onChangeChatLog}
-          onChangeKoeiroParam={handleChangeKoeiroParam}
           onClickOpenVrmFile={handleClickOpenVrmFile}
           onClickResetChatLog={handleClickResetChatLog}
           onClickResetSystemPrompt={handleClickResetSystemPrompt}
-          onChangeKoeiromapKey={handleChangeKoeiromapKey}
         />
       )}
       {!showChatLog && assistantMessage && (
-        <AssistantText message={assistantMessage} />
+        <AssistantText message={assistantMessage} isError={isChatError} />
       )}
       <input
         type="file"

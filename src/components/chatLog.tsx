@@ -1,3 +1,4 @@
+import { useLanguage } from "@/features/i18n/language";
 import { useEffect, useRef } from "react";
 import { Message } from "@/features/messages/messages";
 type Props = {
@@ -35,6 +36,7 @@ export const ChatLog = ({ messages }: Props) => {
 };
 
 const Chat = ({ role, message }: { role: string; message: string }) => {
+  const { text } = useLanguage();
   const roleColor =
     role === "assistant" ? "bg-secondary text-white " : "bg-base text-primary";
   const roleText = role === "assistant" ? "text-secondary" : "text-primary";
@@ -45,7 +47,7 @@ const Chat = ({ role, message }: { role: string; message: string }) => {
       <div
         className={`px-24 py-8 rounded-t-8 font-bold tracking-wider ${roleColor}`}
       >
-        {role === "assistant" ? "CHARACTER" : "YOU"}
+        {role === "assistant" ? text.character : text.you}
       </div>
       <div className="px-24 py-16 bg-white rounded-b-8">
         <div className={`typography-16 font-bold ${roleText}`}>{message}</div>
