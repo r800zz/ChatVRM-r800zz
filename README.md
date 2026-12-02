@@ -1,53 +1,58 @@
-# ChatVRM
+# ChatVRM R800ZZ Edition
 
-ChatVRMは、技術共有およびデモンストレーションを主目的としたプロジェクトです。
+関連ソフトの ChatR800ZZ for Windows は準備中です。
 
-本レポジトリは、2024-07-18時点のコードを持ってアーカイブされました。
-今後、ChatVRMに対して変更を加えたい場合、フォークを行って開発いただけますと幸いです。
+pixiv/ChatVRM のフォークです。ブラウザーで3Dアバターと会話できるAIチャットアプリです。
 
-また、関連プロジェクトとして [local-chat-vrm](https://github.com/pixiv/local-chat-vrm) も公開しています。
-local-chat-vrmは返答文の生成と読み上げ音声の生成をブラウザ上で実行できるアプリケーションです。ただし英語での応答のみに対応しており、日本語はご利用いただけません。
+- メニューは7言語に対応しています（日本語、英語、ロシア語、スペイン語、タイ語、中国語、韓国語）。
+- ChatR800ZZ for Windows を使ったローカルAIチャットに対応しています。
+- ChatR800ZZ と併用すると、CPU、NPU、GPUでローカルAIを実行できます。高性能GPUがないパソコンでもCPUや対応NPUを利用できます。
+- OpenAI互換APIに対応しています。OpenAI APIや、互換APIを提供するローカルAI・クラウドサービスに接続できます。
+- PICO・MetaのVRゴーグルでも、R800ZZbrowserを使って同じLAN上のWindows PCで動くローカルAIとチャットできます。
+- アバターの鑑賞はWebXR（VR・AR）に対応しています。
 
 ---
 
-ChatVRMはブラウザで簡単に3Dキャラクターと会話ができるデモアプリケーションです。
+## アバターと音声
 
-VRMファイルをインポートしてキャラクターに合わせた声の調整や、感情表現を含んだ返答文の生成などを行うことができます。
+手持ちのVRMファイルを読み込んでアバターを変更できます。AIの返答に含まれる表情タグに合わせて表情が変わり、ユーザーの入力に含まれるキーワードに応じてVRMAモーションを再生します。3D表示には [@pixiv/three-vrm](https://github.com/pixiv/three-vrm) を使用しています。
 
-ChatVRMの各機能は主に以下の技術を使用しています。
+音声入力は、ブラウザーが [Web Speech APIのSpeechRecognition](https://developer.mozilla.org/ja/docs/Web/API/SpeechRecognition) に対応している場合に使えます。
 
-- ユーザーの音声の認識
-    - [Web Speech API(SpeechRecognition)](https://developer.mozilla.org/ja/docs/Web/API/SpeechRecognition)
-- 返答文の生成
-    - [ChatGPT API](https://platform.openai.com/docs/api-reference/chat)
-- 読み上げ音声の生成
-    - [Koemotion/Koeiromap API](https://koemotion.rinna.co.jp/)
-- 3Dキャラクターの表示
-    - [@pixiv/three-vrm](https://github.com/pixiv/three-vrm)
+AIの返答は読み上げできます。読み上げ言語は自動判定または手動で選択でき、設定から読み上げをオフにできます。
 
-## 実行
-ローカル環境で実行する場合はこのリポジトリをクローンするか、ダウンロードしてください。
+- 日本語は [ZEN-TTS](https://zenryokukikai.com) のマリン・キッカ、または端末の音声（設定名は「Windows TTS」）を選べます。
+- タイ語はMakHamTTSで合成します。
+- その他の言語は端末で利用できる音声を、ブラウザーの [SpeechSynthesis](https://developer.mozilla.org/ja/docs/Web/API/SpeechSynthesis) 経由で使用します。日本語・タイ語の音声合成でエラーが起きた場合も、端末の音声で読み上げを試みます。
+
+## AIへの接続
+
+起動画面または設定で「API ベース URL」を入力し、接続先が求める場合はAI名（モデルID）とAPIキーも入力します。ブラウザーは指定先の `/chat/completions` に直接リクエストを送ります。APIキーはブラウザーのローカルストレージに保存されないので、ページを開き直したら再入力してください。
+
+### ChatR800ZZ for Windows
+
+1. Windows PCで ChatR800ZZ for Windows を起動し、GGUFモデルを読み込みます。
+2. 「API Server」をオンにします。APIキーとモデルIDの照合を省く場合は「Skip API key and model ID checks」もオンにします。
+3. 同じPCでChatVRMを使う場合は、API ベース URLに `http://127.0.0.1:8080/v1`（初期値）を指定します。別の端末から使う場合は、ChatR800ZZに表示される「AI LAN URL」を指定します。
+
+PICO・Metaで、HTTPSのChatVRMページからLAN内のHTTP APIに接続する場合は、[R800ZZbrowser](https://github.com/r800zz/r800zzbrowser) 1.2以降のメニューで「Allow HTTP API」をオンにします。Chromium版では、設定後にブラウザーを終了して開き直します。
+
+### OpenAI APIとその他の互換API
+
+OpenAI APIを使う場合は、API ベース URLに `https://api.openai.com/v1` を指定し、使用するモデルIDとAPIキーを入力します。他の互換サービスでは、そのサービスが指定するURLと設定を使います。別オリジンのAPIに接続する場合は、APIサーバー側でChatVRMを配信するオリジンからのリクエストを許可してください（CORS）。[OpenAI Chat Completionsの仕様](https://developers.openai.com/api/reference/resources/chat)
+
+## 開発環境で実行する
+
+Node.jsとnpmを用意し、このリポジトリをクローンして開発サーバーを起動します。
 
 ```bash
-git clone git@github.com:pixiv/ChatVRM.git
-```
-
-必要なパッケージをインストールしてください。
-```bash
-npm install
-```
-
-パッケージのインストールが完了した後、以下のコマンドで開発用のWebサーバーを起動します。
-```bash
+git clone https://github.com/r800zz/ChatVRM-r800zz.git
+cd ChatVRM-r800zz
+npm ci
 npm run dev
 ```
 
-実行後、以下のURLにアクセスして動作を確認して下さい。
-
-[http://localhost:3000](http://localhost:3000) 
-
-
----
+起動後、ブラウザーで [http://localhost:3000](http://localhost:3000) を開いてください。
 
 ## 静的サイトとして書き出す
 
@@ -55,23 +60,4 @@ npm run dev
 npm run export
 ```
 
-ビルドと相対パスへの変換を行い、`out` に出力します。`out` の中身を配信先の
-ディレクトリにまとめて置き、HTTPS サーバー経由で `index.html` を開きます。
-配信先に合わせた `BASE_PATH` の指定は不要です。
-
-## ChatGPT API
-
-ChatVRMでは返答文の生成にChatGPT APIを使用しています。
-
-ChatGPT APIの仕様や利用規約については以下のリンクや公式サイトをご確認ください。
-
-- [https://platform.openai.com/docs/api-reference/chat](https://platform.openai.com/docs/api-reference/chat)
-- [https://openai.com/policies/api-data-usage-policies](https://openai.com/policies/api-data-usage-policies)
-
-
-## Koeiromap API
-ChatVRMでは返答文の音声読み上げにKoemotionのKoeiromap APIを使用しています。
-
-Koeiromap APIの仕様や利用規約については以下のリンクや公式サイトをご確認ください。
-
-- [https://koemotion.rinna.co.jp/](https://koemotion.rinna.co.jp/)
+ビルド時に配信用のパスを相対パスに変換し、`out` に出力します。`out` の中身を配信先ディレクトリにまとめて置き、HTTPSサーバー経由で `index.html` を開いてください。配信先に合わせた `BASE_PATH` の指定は不要です。
