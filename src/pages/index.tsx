@@ -78,8 +78,12 @@ function ChatPage() {
   const [chatLog, setChatLog] = useState<Message[]>([]);
   const [assistantMessage, setAssistantMessage] = useState("");
   const [chatError, setChatError] = useState<ChatRequestError>();
+  const connectionHint = chatError?.translationKey === "connectionFailed" &&
+    !/\bWindows\b/i.test(window.navigator.userAgent)
+    ? text.vrHeadsetConnectionHint + "\n"
+    : "";
   const displayedMessage = chatError
-    ? text[chatError.translationKey] + (chatError.status ? ` (HTTP ${chatError.status})` : "")
+    ? connectionHint + text[chatError.translationKey] + (chatError.status ? ` (HTTP ${chatError.status})` : "")
     : assistantMessage;
 
   useEffect(() => {
@@ -156,7 +160,8 @@ function ChatPage() {
           ...messageLog,
         ];
         const maxPrompt = promptLimit.enabled ? promptLimit.tokens : undefined;
-        for await (const piece of getChatResponseStream(messages, connection, maxPrompt)) {
+        const response = getChatResponseStream(messages, connection, maxPrompt);
+        for await (const piece of response) {
           reply += piece;
           let expression: EmotionType | undefined;
           commands.lastIndex = commandEnd;

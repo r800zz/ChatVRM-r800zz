@@ -8,6 +8,9 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls";
 import type { LocalActionId } from "@/features/localActions/dictionary";
 import { IDLE_MOTION_PATH, localActionMotionPath } from "@/features/localActions/presentation";
 
+const PREVIEW_FRAME_INTERVAL = 1000 / 30;
+const PREVIEW_PIXEL_BUDGET = 640 * 480;
+
 /**
  * three.jsを使った3Dビューワー
  *
@@ -19,6 +22,8 @@ export class Viewer {
 
   private _renderer?: THREE.WebGLRenderer;
   private _clock: THREE.Clock;
+  private _useLightweightPreview = false;
+  private _nextPreviewFrame = 0;
   private _scene: THREE.Scene;
   private readonly _playerGroup = new THREE.Group();
   private readonly _modelPivot = new THREE.Group();
@@ -152,8 +157,9 @@ export class Viewer {
       antialias: true,
     });
     this._renderer.outputEncoding = THREE.sRGBEncoding;
-    this._renderer.setSize(width, height);
-    this._renderer.setPixelRatio(window.devicePixelRatio);
+    this._useLightweightPreview =
+      /Android|PicoBrowser|OculusBrowser|r800zzbrowser/i.test(navigator.userAgent);
+    this.resizePreview(width, height);
 
     // camera
     this._camera = new THREE.PerspectiveCamera(20.0, width / height, 0.1, 20.0);
@@ -186,11 +192,7 @@ export class Viewer {
     const parentElement = this._renderer.domElement.parentElement;
     if (!parentElement?.clientWidth || !parentElement.clientHeight) return;
 
-    this._renderer.setPixelRatio(window.devicePixelRatio);
-    this._renderer.setSize(
-      parentElement.clientWidth,
-      parentElement.clientHeight
-    );
+    this.resizePreview(parentElement.clientWidth, parentElement.clientHeight);
 
     if (!this._camera) return;
     this._camera.aspect =
@@ -237,16 +239,44 @@ export class Viewer {
     });
   }
 
-  private update = (_time: number, frame?: XRFrame) => {
-    const delta = this._clock.getDelta();
-    this.model?.update(delta);
+  private resizePreview(width: number, height: number) {
+    if (!this._renderer) return;
+
+    const pixelRatio = this._useLightweightPreview
+      ? Math.min(
+          window.devicePixelRatio,
+          1,
+          Math.sqrt(PREVIEW_PIXEL_BUDGET / Math.max(1, width * height))
+        )
+      : window.devicePixelRatio;
+    if (pixelRatio !== this._renderer.getPixelRatio()) {
+      this._renderer.setPixelRatio(pixelRatio);
+    }
+    this._renderer.setSize(width, height);
+  }
+
+  private update = (time: number, frame?: XRFrame) => {
     if (!this._renderer || !this._camera) return;
 
-    if (frame && this._xr?.active) {
+    if (this._xr?.active) {
+      if (!frame) return;
+
+      this._nextPreviewFrame = 0;
+      const delta = this._clock.getDelta();
+      this.model?.update(delta);
       this._xr.update(frame, delta);
       this._renderer.render(this._scene, this._xr.camera);
-    } else if (!this._xr?.active) {
-      this._renderer.render(this._scene, this._camera);
+      return;
     }
+
+    if (this._useLightweightPreview) {
+      if (time < this._nextPreviewFrame) return;
+      this._nextPreviewFrame =
+        time + PREVIEW_FRAME_INTERVAL -
+        (time - this._nextPreviewFrame) % PREVIEW_FRAME_INTERVAL;
+    }
+
+    this.model?.update(this._clock.getDelta());
+    this._renderer.render(this._scene, this._camera);
   };
 }
