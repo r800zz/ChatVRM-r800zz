@@ -11,6 +11,9 @@ This is a fork of pixiv/ChatVRM. It is an AI chat app that lets you talk to a 3D
 - On PICO and Meta headsets, use [R800ZZbrowser for PICO/Meta](https://vr180g.com/browser/browser.php?l=en) to chat with local AI running on a Windows PC on the same LAN.
 - View the avatar in VR or AR through WebXR.
 
+## Try ChatVRM Online
+
+[Open ChatVRM R800ZZ Edition](https://vr180g.com/chatvrm/?l=en)
 ---
 
 ## Avatars and speech
