@@ -1,14 +1,14 @@
 # ChatVRM R800ZZ Edition
 
-関連ソフトの ChatR800ZZ for Windows は準備中です。
+[English](README.md) | [Русский](README_ru.md) | [Español](README_es.md) | [ภาษาไทย](README_th.md) | [中文](README_zh.md) | [한국어](README_ko.md) | [日本語](README_ja.md)
 
 pixiv/ChatVRM のフォークです。ブラウザーで3Dアバターと会話できるAIチャットアプリです。
 
 - メニューは7言語に対応しています（日本語、英語、ロシア語、スペイン語、タイ語、中国語、韓国語）。
-- ChatR800ZZ for Windows を使ったローカルAIチャットに対応しています。
+- [ChatR800ZZ for Windows](https://github.com/r800zz/ChatR800ZZ/blob/main/README_ja.md) を使ったローカルAIチャットに対応しています。
 - ChatR800ZZ と併用すると、CPU、NPU、GPUでローカルAIを実行できます。高性能GPUがないパソコンでもCPUや対応NPUを利用できます。
 - OpenAI互換APIに対応しています。OpenAI APIや、互換APIを提供するローカルAI・クラウドサービスに接続できます。
-- PICO・MetaのVRゴーグルでも、R800ZZbrowserを使って同じLAN上のWindows PCで動くローカルAIとチャットできます。
+- PICO・MetaのVRゴーグルでも、[R800ZZbrowser for PICO/Meta](https://vr180g.com/browser/browser.php?l=jp)を使って同じLAN上のWindows PCで動くローカルAIとチャットできます。
 - アバターの鑑賞はWebXR（VR・AR）に対応しています。
 
 ---
@@ -31,11 +31,11 @@ AIの返答は読み上げできます。読み上げ言語は自動判定また
 
 ### ChatR800ZZ for Windows
 
-1. Windows PCで ChatR800ZZ for Windows を起動し、GGUFモデルを読み込みます。
+1. Windows PCで [ChatR800ZZ for Windows](https://github.com/r800zz/ChatR800ZZ/edit/main/README_ja.md) を起動し、GGUFモデルを読み込みます。
 2. 「API Server」をオンにします。APIキーとモデルIDの照合を省く場合は「Skip API key and model ID checks」もオンにします。
 3. 同じPCでChatVRMを使う場合は、API ベース URLに `http://127.0.0.1:8080/v1`（初期値）を指定します。別の端末から使う場合は、ChatR800ZZに表示される「AI LAN URL」を指定します。
 
-PICO・Metaで、HTTPSのChatVRMページからLAN内のHTTP APIに接続する場合は、[R800ZZbrowser](https://github.com/r800zz/r800zzbrowser) 1.2以降のメニューで「Allow HTTP API」をオンにします。Chromium版では、設定後にブラウザーを終了して開き直します。
+PICO・Metaで、HTTPSのChatVRMページからLAN内のHTTP APIに接続する場合は、[R800ZZbrowser for PICO/Meta](https://vr180g.com/browser/browser.php?l=jp) 1.2以降のメニューで「Allow HTTP API」をオンにします。Chromium版では、設定後にブラウザーを終了して開き直します。
 
 ### OpenAI APIとその他の互換API
 
