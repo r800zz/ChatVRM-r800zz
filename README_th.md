@@ -11,6 +11,10 @@
 - บนแว่น PICO หรือ Meta ใช้ [R800ZZbrowser สำหรับ PICO/Meta](https://vr180g.com/browser/browser.php?l=th) เพื่อแชทกับ AI ที่รันบนพีซี Windows ในเครือข่าย LAN เดียวกันได้
 - ดูอวตารในโหมด VR หรือ AR ผ่าน WebXR ได้
 
+## ลองใช้ ChatVRM ออนไลน์
+
+[เปิด ChatVRM R800ZZ Edition](https://vr180g.com/chatvrm/?l=th)
+
 ---
 
 ## อวตารและเสียง

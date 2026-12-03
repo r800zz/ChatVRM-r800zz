@@ -11,6 +11,10 @@
 - 在 PICO 和 Meta 头显上，可以使用 [适用于 PICO/Meta 的 R800ZZbrowser](https://vr180g.com/browser/browser.php?l=cn)，与同一局域网中运行于 Windows 电脑上的本地 AI 聊天。
 - 可以通过 WebXR 在 VR 或 AR 中查看虚拟角色。
 
+## 在线体验 ChatVRM
+
+[打开 ChatVRM R800ZZ Edition](https://vr180g.com/chatvrm/?l=cn)
+
 ---
 
 ## 虚拟角色和语音

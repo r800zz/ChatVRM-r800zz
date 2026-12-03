@@ -11,6 +11,10 @@
 - На гарнитурах PICO и Meta через [R800ZZbrowser для PICO и Meta](https://vr180g.com/browser/browser.php?l=ru) можно общаться с локальным ИИ на ПК с Windows в той же локальной сети.
 - Просматривать аватар в VR и AR можно через WebXR.
 
+## Попробовать ChatVRM онлайн
+
+[Открыть ChatVRM R800ZZ Edition](https://vr180g.com/chatvrm/?l=ru)
+
 ---
 
 ## Аватар и озвучивание

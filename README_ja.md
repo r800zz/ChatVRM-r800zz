@@ -11,6 +11,10 @@ pixiv/ChatVRM のフォークです。ブラウザーで3Dアバターと会話�
 - PICO・MetaのVRゴーグルでも、[R800ZZbrowser for PICO/Meta](https://vr180g.com/browser/browser.php?l=jp)を使って同じLAN上のWindows PCで動くローカルAIとチャットできます。
 - アバターの鑑賞はWebXR（VR・AR）に対応しています。
 
+## ChatVRMをオンラインで試す
+
+[ChatVRM R800ZZ Editionを開く](https://vr180g.com/chatvrm/?l=jp)
+
 ---
 
 ## アバターと音声

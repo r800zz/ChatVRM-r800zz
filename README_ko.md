@@ -11,6 +11,10 @@ pixiv/ChatVRM을 포크한 프로젝트입니다. 브라우저에서 3D 아바�
 - PICO 및 Meta 헤드셋에서 [PICO/Meta용 R800ZZbrowser](https://vr180g.com/browser/browser.php?l=kr)를 사용하면 같은 LAN에 있는 Windows PC에서 실행 중인 로컬 AI와 채팅할 수 있습니다.
 - WebXR을 통해 VR이나 AR에서 아바타를 볼 수 있습니다.
 
+## 온라인에서 ChatVRM 사용해 보기
+
+[ChatVRM R800ZZ Edition 열기](https://vr180g.com/chatvrm/?l=kr)
+
 ---
 
 ## 아바타와 음성

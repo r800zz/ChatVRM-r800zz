@@ -11,6 +11,10 @@ Este proyecto es un fork de pixiv/ChatVRM. Es una aplicación de chat con IA que
 - En visores PICO y Meta, [R800ZZbrowser para PICO y Meta](https://vr180g.com/browser/browser.php?l=es) permite chatear con una IA local que se ejecuta en un PC con Windows de la misma red LAN.
 - Puedes ver el avatar en realidad virtual o aumentada mediante WebXR.
 
+## Prueba ChatVRM en línea
+
+[Abrir ChatVRM R800ZZ Edition](https://vr180g.com/chatvrm/?l=es)
+
 ---
 
 ## Avatares y voz
